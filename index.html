@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VTurismo · Orlando em Família — Aniversário de 10 anos no Magic Kingdom (Abr/2027)</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root{
+    --vt-teal-d:#0B3D38; --vt-teal-d2:#072B27; --vt-teal:#0E6E63; --vt-teal-l:#5BA89C;
+    --vt-cream:#F5F2EB; --vt-cream2:#E2DCCF;
+    --aereo:#8E6FB0; --hotelvegas:#C9912E; --motorhome:#0E6E63; --hotelmeio:#2E86AB; --orlando:#C0392B;
+    --ink:#1f2933; --bg:#f3f5f4;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);}
+
+  header{background:linear-gradient(135deg,var(--vt-teal-d),var(--vt-teal-d2));color:var(--vt-cream);padding:20px 26px;border-bottom:4px solid var(--vt-teal-l);}
+  .head-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:18px;}
+  .head-logo{flex-shrink:0;width:210px;height:auto;}
+  .head-txt h1{margin:0 0 5px;font-size:20px;letter-spacing:.2px;}
+  .head-txt .sub{margin:0;font-size:13px;color:var(--vt-teal-l);font-weight:600;}
+  .head-txt .sub2{margin:3px 0 0;font-size:12px;opacity:.85;}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:18px;}
+
+  .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .fases{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;}
+  .fase{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--vt-cream2);border-radius:24px;padding:6px 13px;box-shadow:0 2px 8px rgba(12,72,64,.06);}
+  .fase b{color:var(--vt-teal-d);}
+  .fase i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .wa-share{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:9px 16px;border-radius:24px;box-shadow:0 2px 8px rgba(37,211,102,.3);transition:.15s;}
+  .wa-share:hover{background:#1da851;}
+  .wa-share svg{width:16px;height:16px;fill:#fff;}
+
+  #map{height:66vh;min-height:480px;width:100%;border-radius:14px;box-shadow:0 6px 22px rgba(12,72,64,.18);border:1px solid var(--vt-cream2);}
+
+  .ver-resumo{font-size:12.5px;color:var(--vt-teal-d);background:#fff;border:1px solid var(--vt-cream2);border-radius:8px;padding:9px 13px;margin:12px 0 0;}
+  .ver-resumo b{color:var(--vt-teal);}
+
+  .milhagem{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:linear-gradient(135deg,var(--vt-teal),var(--vt-teal-d));color:#fff;border-radius:12px;padding:14px 18px;margin:12px 0 0;box-shadow:0 4px 16px rgba(12,72,64,.18);}
+  .milhagem .mi-num{font-size:26px;font-weight:800;line-height:1;letter-spacing:.5px;}
+  .milhagem .mi-num small{font-size:13px;font-weight:600;opacity:.85;margin-left:6px;}
+  .milhagem .mi-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--vt-teal-l);font-weight:700;}
+  .milhagem .mi-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25);}
+  .milhagem .mi-obs{font-size:11.5px;line-height:1.5;opacity:.92;flex:1;min-width:200px;}
+  .milhagem .mi-obs b{color:#fff;}
+
+  /* ===== Proposta comercial ===== */
+  .proposta{background:#fff;border:1px solid var(--vt-cream2);border-radius:14px;overflow:hidden;box-shadow:0 8px 26px rgba(12,72,64,.14);}
+  .proposta-head{background:linear-gradient(135deg,var(--vt-teal-d),var(--vt-teal-d2));color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  .proposta-head h3{margin:0;font-size:19px;}
+  .proposta-head p{margin:4px 0 0;font-size:12.5px;color:var(--vt-teal-l);}
+  .proposta-head .pp-selo{background:var(--vt-teal-l);color:#06231f;font-size:11px;font-weight:800;letter-spacing:1px;padding:5px 12px;border-radius:20px;text-transform:uppercase;}
+  .pp-group{padding:11px 22px 5px;font-size:11.5px;font-weight:700;color:var(--vt-teal-d);text-transform:uppercase;letter-spacing:.6px;background:var(--vt-cream);border-top:1px solid var(--vt-cream2);}
+  .pp-row{display:flex;justify-content:space-between;gap:12px;padding:9px 22px;font-size:13px;border-bottom:1px solid #f0f3f1;}
+  .pp-row .pp-item{color:#28332f;}
+  .pp-row .pp-item small{display:block;color:#7b8c86;font-size:11px;margin-top:1px;}
+  .pp-row .pp-val{font-weight:700;color:var(--vt-teal-d);white-space:nowrap;}
+  .pp-row.pp-pending{background:#fffdf4;}
+  .pp-row.pp-pending .pp-group-mini{display:none;}
+  .pp-sob{color:#9a7b2e !important;font-weight:700;font-style:italic;font-size:12px;}
+  .pp-cotar-nota{padding:9px 22px;font-size:11px;color:#9a7b2e;background:#fffdf4;border-bottom:1px solid #f0f3f1;}
+  .pp-total{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 22px;background:linear-gradient(135deg,var(--vt-teal),var(--vt-teal-d));color:#fff;flex-wrap:wrap;}
+  .pp-total .lbl{font-size:13px;font-weight:600;}
+  .pp-total .lbl small{display:block;font-weight:400;opacity:.85;font-size:11px;}
+  .pp-total .big{font-size:27px;font-weight:800;letter-spacing:.3px;}
+  .pp-pay{display:flex;flex-wrap:wrap;gap:9px;padding:14px 22px;background:#fff;border-top:1px solid var(--vt-cream2);align-items:center;}
+  .pp-pay .badge{background:var(--vt-cream);border:1px solid var(--vt-cream2);border-radius:20px;padding:7px 13px;font-size:12px;color:var(--vt-teal-d);font-weight:600;}
+  .pp-pay .badge b{color:var(--vt-teal);}
+  .pp-incl{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--vt-cream2);}
+  .pp-incl > div{padding:14px 22px;font-size:12px;line-height:1.75;}
+  .pp-incl .inc{background:#f3f8f5;}
+  .pp-incl .exc{background:#fbf3f2;border-left:1px solid var(--vt-cream2);}
+  .pp-incl b{display:block;margin-bottom:5px;color:var(--vt-teal-d);}
+  .pp-incl .exc b{color:#9a4a3c;}
+  .pp-cta{padding:18px 22px;text-align:center;border-top:1px solid var(--vt-cream2);}
+  .pp-foot{padding:0 22px 16px;font-size:10.5px;color:#9aa6a1;text-align:center;}
+
+  /* ===== Detalhamento dos voos ===== */
+  .voos{background:#fff;border:1px solid var(--vt-cream2);border-radius:14px;overflow:hidden;box-shadow:0 6px 22px rgba(12,72,64,.12);}
+  .voos-head{background:linear-gradient(135deg,var(--vt-teal-d),var(--vt-teal-d2));color:#fff;padding:14px 22px;font-size:14px;font-weight:700;}
+  .voos-grid{display:grid;grid-template-columns:1fr 1fr;}
+  .voos-col{padding:16px 22px;}
+  .voos-col + .voos-col{border-left:1px solid var(--vt-cream2);}
+  .voos-col h4{font-size:13px;color:var(--vt-teal-d);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 0 12px;}
+  .seg{display:flex;gap:12px;padding:8px 0;}
+  .seg .cia{flex-shrink:0;width:74px;font-size:10px;font-weight:800;color:var(--vt-teal);text-transform:uppercase;padding-top:3px;line-height:1.2;}
+  .seg .info{flex:1;}
+  .seg .info .rt{font-weight:700;color:var(--vt-teal-d);font-size:13px;}
+  .seg .info .tm{font-size:11.5px;color:#52605a;margin-top:2px;}
+  .seg .info .nac{display:inline-block;background:#FBF3E2;color:#7a4f12;font-size:9.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-top:4px;}
+  .cnx{padding:3px 0 3px 86px;font-size:11px;color:#9a7b2e;font-weight:600;}
+  .cnx::before{content:"🔄 Conexão em ";}
+  .voos-nota{padding:13px 22px;background:var(--vt-cream);font-size:11.5px;color:#3a4a44;border-top:1px solid var(--vt-cream2);line-height:1.6;}
+  .voos-nota b{color:var(--vt-teal-d);}
+  @media(max-width:640px){ .voos-grid{grid-template-columns:1fr;} .voos-col + .voos-col{border-left:none;border-top:1px solid var(--vt-cream2);} }
+  @media(max-width:560px){ .pp-incl{grid-template-columns:1fr;} .pp-incl .exc{border-left:none;border-top:1px solid var(--vt-cream2);} .pp-total .big{font-size:22px;} }
+
+  .legend-bar{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 6px;font-size:13px;}
+  .legend-bar span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);}
+  .line{width:26px;height:4px;border-radius:3px;display:inline-block;}
+
+  .note{font-size:12.5px;color:#3a4a44;background:var(--vt-cream);border-left:4px solid var(--vt-teal-l);padding:13px 15px;border-radius:8px;margin:14px 0 4px;}
+  .note strong{color:var(--vt-teal-d);}
+
+  h2{font-size:17px;margin:26px 0 10px;color:var(--vt-teal-d);display:flex;align-items:center;gap:9px;}
+  h2::before{content:"";width:22px;height:3px;background:var(--vt-teal-l);border-radius:2px;display:inline-block;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(12,72,64,.10);}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #e6ebe7;vertical-align:top;}
+  th{background:var(--vt-teal-d);color:var(--vt-cream);font-weight:600;position:sticky;top:0;}
+  tr:nth-child(even) td{background:#fafbfa;}
+  tr:hover td{background:#f3f8f5;}
+  tr.linha-orlando td{background:#fcf0ef;}
+
+  .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;}
+  .t-aereo{background:var(--aereo);}
+  .t-hotel{background:var(--hotelvegas);}
+  .t-rv{background:var(--motorhome);}
+  .t-hotelmeio{background:var(--hotelmeio);}
+  .t-orlando{background:var(--orlando);}
+
+  .marker-num{color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);}
+  .pop b{font-size:13px;color:var(--vt-teal-d);}
+  .pop small{color:#52605a;}
+  .pop-link{display:inline-block;margin-top:6px;color:var(--vt-teal);font-weight:700;font-size:11.5px;text-decoration:none;}
+  .pop-link:hover{text-decoration:underline;}
+  .cell-link{color:var(--vt-teal-d);text-decoration:none;font-weight:600;border-bottom:1px dotted var(--vt-teal-l);cursor:pointer;}
+  .cell-link:hover{color:var(--vt-teal);}
+
+  /* ===== Modal de descrição do ponto ===== */
+  .modal{position:fixed;inset:0;z-index:2000;background:rgba(7,43,39,.55);display:none;align-items:center;justify-content:center;padding:18px;}
+  .modal.open{display:flex;}
+  .modal-box{background:#fff;max-width:560px;width:100%;max-height:86vh;overflow:auto;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);position:relative;border-top:5px solid var(--vt-teal);}
+  .modal-x{position:absolute;right:12px;top:10px;border:none;background:var(--vt-cream);color:var(--vt-teal-d);width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;}
+  .modal-x:hover{background:var(--vt-cream2);}
+  .modal-box .md-inner{padding:22px 24px;}
+  .modal-box h3{margin:6px 0 6px;color:var(--vt-teal-d);font-size:19px;}
+  .md-meta{font-size:12px;color:#52605a;margin:0 0 12px;line-height:1.6;}
+  .md-desc{font-size:13.5px;line-height:1.65;color:#28332f;}
+  .md-desc b{color:var(--vt-teal-d);}
+  .md-hosp{margin-top:14px;font-size:12px;background:var(--vt-cream);border-radius:8px;padding:9px 12px;color:#3a4a44;}
+  .md-hosp b{color:var(--vt-teal-d);}
+  .md-galeria-tit{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--vt-teal-d);display:flex;align-items:center;gap:8px;}
+  .md-galeria-tit::before{content:"";width:18px;height:3px;background:var(--vt-teal-l);border-radius:2px;}
+  .md-galeria{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .md-galeria figure{margin:0;border:1px solid var(--vt-cream2);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(12,72,64,.07);}
+  .md-galeria img{width:100%;height:120px;object-fit:cover;display:block;background:var(--vt-cream);}
+  .md-galeria figcaption{padding:8px 10px;}
+  .md-galeria figcaption b{display:block;font-size:12px;color:var(--vt-teal-d);}
+  .md-galeria figcaption span{display:block;font-size:10.5px;color:#52605a;line-height:1.35;margin-top:2px;}
+  @media(max-width:520px){ .md-galeria{grid-template-columns:1fr;} }
+
+  /* ===== Lightbox / carrossel ===== */
+  .lightbox{position:fixed;inset:0;z-index:3000;background:rgba(4,20,18,.92);display:none;align-items:center;justify-content:center;}
+  .lightbox.open{display:flex;}
+  .lb-stage{margin:0;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;align-items:center;}
+  .lb-stage img{max-width:92vw;max-height:78vh;border-radius:10px;box-shadow:0 14px 50px rgba(0,0,0,.6);object-fit:contain;background:#0b3d38;}
+  .lb-cap{margin-top:14px;text-align:center;max-width:760px;color:#fff;}
+  .lb-cap b{display:block;font-size:16px;color:#fff;}
+  .lb-cap span{display:block;font-size:12.5px;color:var(--vt-teal-l);margin-top:3px;}
+  .lb-count{margin-top:8px;font-size:11px;color:rgba(255,255,255,.6);letter-spacing:1px;}
+  .lb-close{position:absolute;top:16px;right:20px;width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:24px;cursor:pointer;line-height:1;}
+  .lb-close:hover{background:rgba(255,255,255,.28);}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .lb-nav:hover{background:var(--vt-teal);}
+  .lb-prev{left:18px;} .lb-next{right:18px;}
+  @media(max-width:600px){ .lb-nav{width:42px;height:42px;font-size:24px;} .lb-prev{left:8px;} .lb-next{right:8px;} .lb-stage img{max-height:70vh;} }
+
+  .table-scroll{overflow-x:auto;border-radius:12px;}
+
+
+  footer{background:var(--vt-teal-d);color:var(--vt-cream);margin-top:30px;padding:22px 26px;border-top:4px solid var(--vt-teal-l);}
+  .foot-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .foot-logo{width:150px;height:auto;flex-shrink:0;}
+  .foot-txt{font-size:11.5px;line-height:1.6;opacity:.9;}
+  .foot-txt b{color:var(--vt-teal-l);}
+
+  @media(max-width:640px){
+    .head-inner{flex-direction:column;align-items:flex-start;gap:10px;}
+    .head-logo{width:170px;}
+    .controls{justify-content:center;}
+  }
+  .pp-hotelsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 22px;background:#f3f8f5;border-bottom:1px solid var(--vt-cream2);}
+  .pp-hslabel{font-size:12px;font-weight:700;color:var(--vt-teal-d);}
+  .pp-hsbtn{border:1px solid var(--vt-cream2);background:#fff;color:var(--vt-teal-d);font-size:12px;font-weight:600;padding:6px 13px;border-radius:20px;cursor:pointer;transition:.15s;}
+  .pp-hsbtn:hover{background:var(--vt-cream);}
+  .pp-hsbtn.active{background:var(--vt-teal);color:#fff;border-color:var(--vt-teal);}
+</style></head>
+<body>
+<header>
+  <div class="head-inner">
+    <img class="head-logo" src="LogoBranco.png" alt="VTurismo — Agência de Viagens" />
+    <div class="head-txt">
+      <h1>🎂 Orlando em Família — Aniversário de 10 anos no Magic Kingdom</h1>
+      <p class="sub">VTURISMO · Proposta para Octavio</p>
+      <p class="sub2" id="verSub">07 a 24/04/2027 · 2 adultos + 1 criança · Casa em Kissimmee + 1 noite no Grand Floridian · Disney, Universal e LEGOLAND</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="fases">
+      <span class="fase"><i style="background:var(--motorhome)"></i> <b>Casa</b> Kissimmee · 07→23/04</span>
+      <span class="fase"><i style="background:var(--hotelmeio)"></i> <b>Grand Floridian</b> 19→20/04</span>
+      <span class="fase"><i style="background:var(--orlando)"></i> <b>🎂 Magic Kingdom</b> 20/04</span>
+    </div>
+    <a class="wa-share" id="waShare" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.057 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.728-.97zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+      Compartilhar no WhatsApp
+    </a>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="ver-resumo" id="verResumo"></div>
+
+  <div class="legend-bar">
+    <span><i class="line" style="background:var(--aereo)"></i> Aéreo Copa (Rio → Panamá → Orlando)</span>
+    <span><i class="dot" style="background:var(--motorhome)"></i> Casa em Kissimmee (base da viagem)</span>
+    <span><i class="dot" style="background:var(--hotelvegas)"></i> Passeios e compras</span>
+    <span><i class="dot" style="background:var(--orlando)"></i> Parques (Disney, Universal, LEGOLAND)</span>
+    <span><i class="dot" style="background:var(--hotelmeio)"></i> Grand Floridian (noite especial)</span>
+  </div>
+
+  <div class="note">
+    <strong>O grande dia:</strong> na véspera do aniversário (19/04) a família dorme no <strong>Disney's Grand Floridian Resort &amp; Spa</strong>, o hotel mais icônico da Disney, a uma viagem de monotrilho do castelo. No dia <strong>20/04</strong> a aniversariante acorda pertinho do <strong>Magic Kingdom</strong> e aproveita a <strong>entrada antecipada</strong> de hóspede Disney. A casa em Kissimmee fica reservada o período todo, e as malas ficam lá nessa noite.
+  </div>
+
+  <h2 id="tabTitulo">Roteiro completo</h2>
+  <div class="table-scroll">
+  <table id="roteiro">
+    <thead>
+      <tr>
+        <th>#</th><th>Data</th><th>Dia</th><th>Programa</th><th>Tipo</th>
+        <th>Tempo aprox.</th><th>Km aprox.</th><th>Pernoite</th><th>Hospedagem</th><th>Observações</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  </div>
+
+  <h2>💼 Proposta Comercial</h2>
+  <div class="proposta">
+    <div class="proposta-head">
+      <div>
+        <h3>Orlando em Família: aniversário de 10 anos no Magic Kingdom</h3>
+        <p>07 a 24/04/2027 · 2 adultos + 1 criança (10 anos) · pacote VTurismo</p>
+      </div>
+      <span class="pp-selo">Proposta</span>
+    </div>
+
+    <div class="pp-group">✈️ Aéreo</div>
+    <div class="pp-row"><span class="pp-item">Aéreo internacional, ida e volta · Copa Airlines<small>Rio (GIG) → Panamá (PTY) → Orlando (MCO) · 07/04 · volta 23/04 → 24/04 · 2 ad + 1 chd · tarifa Econômica EB (ver detalhamento abaixo)</small></span><span class="pp-val">R$ 11.475,79</span></div>
+
+    <div class="pp-group">🏡 Hospedagem</div>
+    <div class="pp-hotelsel">
+      <span class="pp-hslabel">🏡 Casa em Kissimmee, escolha a opção:</span>
+      <button class="pp-hsbtn active" onclick="setCasa('charmosa')">🌴 Casa 2 quartos (nota 9,8)</button>
+      <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática c/ piscina privativa</button>
+    </div>
+    <div class="pp-row"><span class="pp-item"><span id="ppCasaName">Casa de férias 2 quartos em Kissimmee</span><small id="ppCasaSmall">Casa inteira · até 6 pessoas · 2 quartos · 2 banheiros · piscina · lavanderia · nota 9,8 (Vrbo/Expedia) · 16 noites · 07→23/04 · totalmente reembolsável</small></span><span class="pp-val" id="ppCasaVal">R$ 9.859,00</span></div>
+    <div class="pp-row"><span class="pp-item">Disney's Grand Floridian Resort &amp; Spa<small>1 noite · 19→20/04 · véspera do aniversário · monotrilho para o Magic Kingdom · entrada antecipada nos parques</small></span><span class="pp-val">R$ 5.931,00</span></div>
+
+    <div class="pp-group">🚗 Carro · 07→23/04</div>
+    <div class="pp-row"><span class="pp-item">SUV médio, Alamo (Nissan Rogue ou similar)<small>Retirada e devolução no terminal do aeroporto MCO · automático · km livre · proteção básica contra colisão · cancelamento grátis</small></span><span class="pp-val">R$ 5.388,00</span></div>
+
+    <div class="pp-group">🎟️ Ingressos · 2 ad + 1 chd</div>
+    <div class="pp-row"><span class="pp-item">Walt Disney World, 4 dias (1 parque por dia)<small>Epcot 14/04 · Hollywood Studios 15/04 · Animal Kingdom 17/04 · 🎂 Magic Kingdom 20/04 · válido em 7 dias a partir do 1º uso · valor estimado</small></span><span class="pp-val">R$ 10.963,00</span></div>
+    <div class="pp-row"><span class="pp-item">Universal Orlando, 2 dias Park-to-Park<small>Universal Studios + Islands of Adventure (Harry Potter: trem Hogwarts Express entre os parques) · 11 e 12/04 · valor estimado</small></span><span class="pp-val">R$ 7.183,65</span></div>
+    <div class="pp-row"><span class="pp-item">LEGOLAND Florida, 1 dia<small>Parque temático em Winter Haven · 09/04 · valor estimado</small></span><span class="pp-val">R$ 1.731,00</span></div>
+
+    <div class="pp-group">🔎 A cotar (sob consulta)</div>
+    <div class="pp-cotar-nota">Itens recomendados que podem entrar no pacote e serão somados ao total quando cotados.</div>
+    <div class="pp-row pp-pending"><span class="pp-item">Bagagem despachada na Copa<small>A tarifa EB não inclui mala despachada: recomendamos incluir ao menos 1 mala por pessoa na volta (compras)</small></span><span class="pp-val pp-sob">sob consulta</span></div>
+    <div class="pp-row pp-pending"><span class="pp-item">Seguro viagem (família)<small>cobertura internacional EUA · 2 ad + 1 chd</small></span><span class="pp-val pp-sob">sob consulta</span></div>
+    <div class="pp-row pp-pending"><span class="pp-item">🎂 Refeição de aniversário com as princesas<small>Cinderella's Royal Table (dentro do castelo) ou 1900 Park Fare (Grand Floridian) · reserva abre 60 dias antes</small></span><span class="pp-val pp-sob">sob consulta</span></div>
+
+    <div class="pp-total" style="display:block;padding:24px 22px;">
+      <div style="text-align:center;font-size:14px;font-weight:800;letter-spacing:1px;margin-bottom:18px;">PARCELE SEM JUROS NO CARTÃO</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+        <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:16px 22px;text-align:center;flex:1;min-width:220px;">
+          <div style="font-size:13px;font-weight:600;opacity:.92;">🏡 Terrestre</div>
+          <div id="ppTerrestre" style="font-size:29px;font-weight:800;margin-top:4px;">10x de R$ 4.105,57</div>
+          <div style="font-size:11px;opacity:.82;margin-top:4px;">casa · Grand Floridian · carro · ingressos</div>
+        </div>
+        <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:16px 22px;text-align:center;flex:1;min-width:220px;">
+          <div style="font-size:13px;font-weight:600;opacity:.92;">✈️ Aéreo</div>
+          <div style="font-size:29px;font-weight:800;margin-top:4px;">5x de R$ 2.295,16</div>
+          <div style="font-size:11px;opacity:.82;margin-top:4px;">Copa Airlines ida e volta · 2 ad + 1 chd</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:13px;margin-top:18px;opacity:.95;">Total no cartão, sem juros: <b id="ppTotalCartao">R$ 52.531,44</b></div>
+    </div>
+
+    <div class="pp-incl">
+      <div class="inc">
+        <b>✅ Incluído</b>
+        Aéreo Copa Airlines Rio ⇄ Orlando via Panamá (2 ad + 1 chd)<br>
+        Casa inteira em Kissimmee por 16 noites (07→23/04)<br>
+        1 noite no Disney's Grand Floridian (19→20/04)<br>
+        Carro SUV com km livre durante toda a viagem<br>
+        Ingressos Disney 4 dias, Universal 2 dias Park-to-Park e LEGOLAND 1 dia
+      </div>
+      <div class="exc">
+        <b>❌ Não incluído</b>
+        Mala despachada (tarifa EB), combustível, pedágios e estacionamentos dos parques e do Grand Floridian<br>
+        Refeições, despesas pessoais e extras<br>
+        Seguro do carro além da proteção básica<br>
+        <span style="opacity:.75">(Seguro viagem, bagagem e refeição de aniversário: ver “A cotar” acima)</span>
+      </div>
+    </div>
+
+    <div class="pp-cta">
+      <a class="wa-share" id="waProposta" href="#" target="_blank" rel="noopener" style="font-size:14px;padding:11px 22px">💬 Quero fechar esta proposta</a>
+    </div>
+    <div class="pp-foot">
+      Valores sujeitos a disponibilidade e alteração até a emissão dos bilhetes/vouchers. Casa, Grand Floridian e carro cotados na Expedia em 17/12/2026. Ingressos: valores estimados, pois a tabela de abril/2027 ainda não foi publicada pelos parques; confirmamos na emissão. Câmbio de referência 17/12/2026: USD 1,00 = R$ 5,77. · VTurismo — Agência de Viagens.
+    </div>
+  </div>
+
+  <h2>✈️ Detalhamento dos voos</h2>
+  <div class="voos">
+    <div class="voos-head">Voos escolhidos · Copa Airlines · 2 adultos + 1 criança · Econômica EB (sem mala despachada)</div>
+    <div class="voos-grid">
+      <div class="voos-col">
+        <h4>🛫 Ida · 07/04 (qua)</h4>
+        <div class="seg"><div class="cia">Copa CM 487</div><div class="info"><div class="rt">Rio de Janeiro (GIG) → Cidade do Panamá (PTY)</div><div class="tm">07/04 · 05:15 → 10:24 · 7h09</div></div></div>
+        <div class="cnx">Panamá (PTY) · 3h46</div>
+        <div class="seg"><div class="cia">Copa CM 434</div><div class="info"><div class="rt">Cidade do Panamá (PTY) → Orlando (MCO)</div><div class="tm">07/04 · 14:10 → 18:40 · 3h30</div></div></div>
+      </div>
+      <div class="voos-col">
+        <h4>🛬 Volta · 23/04 (sex)</h4>
+        <div class="seg"><div class="cia">Copa CM 607</div><div class="info"><div class="rt">Orlando (MCO) → Cidade do Panamá (PTY)</div><div class="tm">23/04 · 12:25 → 14:53 · 3h28</div></div></div>
+        <div class="cnx">Panamá (PTY) · 7h59</div>
+        <div class="seg"><div class="cia">Copa CM 216</div><div class="info"><div class="rt">Cidade do Panamá (PTY) → Rio de Janeiro (GIG)</div><div class="tm">23/04 22:52 → 24/04 08:00 · 7h08</div></div></div>
+      </div>
+    </div>
+    <div class="voos-nota">
+      ✈️ <b>Tudo pela Copa Airlines, com conexão na Cidade do Panamá</b> na ida e na volta. Bilhete único, sem trechos nacionais à parte.<br>
+      🧳 <b>Atenção à bagagem:</b> a tarifa <b>EB (Econômica Básica)</b> não inclui mala despachada. Para a volta com compras, recomendamos incluir mala despachada (cotamos à parte).<br>
+      ⏳ A conexão da volta no Panamá é longa (~8h). Horários sujeitos a alteração pela companhia até a emissão.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <img class="foot-logo" src="LogoBranco.png" alt="VTurismo — Agência de Viagens" />
+    <div class="foot-txt">
+      <b>VTURISMO — Agência de Viagens.</b> (21) 4145-2310 · vturismo.com.br · @vturismo<br>
+      Tempos e distâncias de carro são aproximados, a partir da casa em Kissimmee. A ordem dos parques pode ser ajustada conforme o calendário de lotação e os horários publicados pela Disney e pela Universal.
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="descModal" onclick="if(event.target===this)closeDesc()">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeDesc()" aria-label="Fechar">×</button>
+    <div class="md-inner" id="descContent"></div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLb()">
+  <button class="lb-close" onclick="closeLb()" aria-label="Fechar">×</button>
+  <button class="lb-nav lb-prev" onclick="lbStep(-1)" aria-label="Anterior">‹</button>
+  <figure class="lb-stage" onclick="if(event.target===this)closeLb()">
+    <img id="lbImg" src="" alt="">
+    <figcaption class="lb-cap" id="lbCap"></figcaption>
+    <span class="lb-count" id="lbCount"></span>
+  </figure>
+  <button class="lb-nav lb-next" onclick="lbStep(1)" aria-label="Próxima">›</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const cores = { aereo:'#8E6FB0', hotelvegas:'#C9912E', motorhome:'#0E6E63', hotelmeio:'#2E86AB', orlando:'#C0392B' };
+
+/* ===== Descrições detalhadas de cada parada ===== */
+const descricoes = {
+ 0:'Saída do <b>Galeão (GIG)</b> às 05:15 pela <b>Copa Airlines</b>, com conexão na Cidade do Panamá, e chegada a <b>Orlando às 18:40</b>. Retirada do <b>SUV no terminal do aeroporto</b> e ~35 min até a casa em Kissimmee. Uma parada no mercado para abastecer a casa e cama cedo: a viagem está só começando!',
+ 1:'Primeiro dia para se ambientar: piscina, organização da casa e as primeiras compras no <b>Orlando Vineland Premium Outlets</b>, o outlet mais perto da Disney, com marcas como Nike, Adidas, Coach, Tommy e Disney Character Warehouse. Ideal fazer as compras grandes cedo para chegar aos parques com tênis e roupas novas.',
+ 2:'Um parque pensado exatamente para a idade da aniversariante! A <b>LEGOLAND Florida</b> (Winter Haven, ~45 min) tem montanhas-russas de iniciante, a escola de direção onde as crianças tiram a "carteira de motorista" LEGO, a <b>Miniland USA</b> com cidades americanas montadas em milhões de peças e os jardins históricos de <b>Cypress Gardens</b>. Dia mais leve e menos lotado que Disney e Universal.',
+ 3:'Dia livre para descansar antes da sequência de parques. À tarde/noite, <b>Disney Springs</b>: lojas, restaurantes temáticos, a maior loja Disney do mundo (World of Disney), LEGO Store gigante e shows de rua, com entrada grátis.',
+ 4:'Primeiro dia de <b>Universal Orlando</b> com ingresso <b>Park-to-Park</b>: <b>Universal Studios Florida</b> (Diagon Alley, Gringotts, Minions, Simpsons) e <b>Islands of Adventure</b> (Hogsmeade, Hagrid’s, Jurassic World VelociCoaster, Spider-Man). O <b>Hogwarts Express</b> liga os dois mundos do Harry Potter.',
+ 5:'Segundo dia de Universal para repetir os favoritos e conhecer o que ficou faltando, sem correria. Dica: chegar cedo e começar pelas atrações de Harry Potter, as mais disputadas.',
+ 6:'Dia de piscina e descanso na casa: recarregar as energias entre Universal e Disney. Opcional: <b>Kennedy Space Center</b> (~1h) para ver foguetes de verdade e o ônibus espacial Atlantis.',
+ 7:'Primeiro dia de Disney: <b>EPCOT</b>, com a esfera <b>Spaceship Earth</b>, Guardians of the Galaxy: Cosmic Rewind, Frozen Ever After, Remy’s Ratatouille Adventure e a volta ao mundo no World Showcase, com 11 países para comer e passear.',
+ 8:'<b>Hollywood Studios</b>: Star Wars: Galaxy’s Edge (Rise of the Resistance e Millennium Falcon), Toy Story Land, a <b>Torre do Terror</b> e a montanha-russa do Aerosmith. À noite, o show Fantasmic!.',
+ 9:'Dia livre: piscina, compras no Mall at Millenia ou Florida Mall, ou um bate-volta opcional ao Kennedy Space Center (não incluso).',
+ 10:'<b>Animal Kingdom</b>: safári Kilimanjaro de verdade, a <b>Árvore da Vida</b>, Pandora – The World of Avatar (Flight of Passage) e Expedition Everest. Parque que costuma fechar mais cedo: dá para voltar e aproveitar a piscina.',
+ 11:'Dia leve na véspera da grande festa: piscina, últimas compras e arrumar a mochila para a noite no Grand Floridian (as malas ficam na casa).',
+ 12:'Check-in no <b>Disney’s Grand Floridian Resort &amp; Spa</b>, o hotel-bandeira da Disney, em estilo vitoriano à beira da Seven Seas Lagoon. Passeio de <b>monotrilho</b>, jantar no resort e, da praia do hotel, vista dos <b>fogos do Magic Kingdom</b>. Uma noite de princesa para fechar os 9 anos.',
+ 13:'🎂 <b>O GRANDE DIA: 10 anos no Magic Kingdom!</b> Acordar no Grand Floridian, pegar o monotrilho e entrar com a <b>Early Entry</b> de hóspede Disney (30 min antes do público). Peça o <b>button de aniversário</b> ("Happy Birthday") na entrada: os personagens e funcionários parabenizam o dia todo. Castelo da Cinderela, Seven Dwarfs Mine Train, TRON, Peter Pan, desfile e os fogos <b>Happily Ever After</b> no fim da noite. Retorno de carro para a casa.',
+ 14:'Dia de descanso depois da festa: piscina, fotos do aniversário e compras de lembranças.',
+ 15:'Último dia completo: compras de última hora e arrumação das malas. Sugestão: jantar de despedida em Disney Springs.',
+ 16:'Check-out da casa, devolução do carro no aeroporto (chegar ~3h antes) e voo <b>Copa 12:25 Orlando → Panamá</b>, conexão e chegada ao <b>Rio em 24/04 às 08:00</b>.',
+};
+
+/* ===== Atrativos com fotos reais ===== */
+const A = (img,nome,desc)=>({img:'img/'+img,nome,desc});
+const grupos = {
+  chegada:[ A('mco.jpg','Aeroporto de Orlando (MCO)','Chegada às 18:40 e retirada do carro no próprio terminal.'),
+            A('kissimmee.jpg','Kissimmee','A região das casas de férias, a ~15 min da Disney.') ],
+  compras:[ A('springs.jpg','Disney Springs','Lojas, restaurantes e a World of Disney, com entrada grátis.'),
+            A('outlets.jpg','Premium Outlets','Marcas americanas com preço de outlet, a poucos minutos da casa.') ],
+  lego:[ A('lego.jpg','LEGOLAND Florida','Montanhas-russas, Miniland USA e atrações para a idade dela.') ],
+  universal:[ A('uni_hp.jpg','Castelo de Hogwarts','Islands of Adventure: Hogsmeade e a atração Harry Potter and the Forbidden Journey.'),
+              A('uni_usf.jpg','Diagon Alley','Universal Studios: o dragão de Gringotts cuspindo fogo sobre o Beco Diagonal.'),
+              A('hogwarts_exp.jpg','Hogwarts Express','O trem que liga os dois parques (exige ingresso Park-to-Park).'),
+              A('uni_ioa.jpg','Jurassic World VelociCoaster','A montanha-russa mais radical de Orlando (para os adultos!).') ],
+  epcot:[ A('epcot.jpg','Spaceship Earth','A esfera-símbolo do EPCOT.') ],
+  hs:[ A('hs.jpg','Torre do Terror','O hotel assombrado de Hollywood Studios e sua queda livre.'),
+       A('galaxy.jpg','Star Wars: Galaxy’s Edge','O planeta Batuu, com Millennium Falcon e Rise of the Resistance.') ],
+  ak:[ A('ak_tree.jpg','Árvore da Vida','O ícone do Animal Kingdom, com mais de 300 animais esculpidos.'),
+       A('pandora.jpg','Pandora – The World of Avatar','Montanhas flutuantes e o incrível Flight of Passage.') ],
+  ksc:[ A('ksc.jpg','Ônibus espacial Atlantis','Exposto no Kennedy Space Center (passeio opcional), junto com foguetes de verdade.') ],
+  gf:[ A('gf_hotel.jpg','Grand Floridian','O resort-bandeira da Disney, em estilo vitoriano.'),
+       A('gf_monorail.jpg','Monotrilho Disney','Do hotel ao castelo em poucos minutos.') ],
+  mk:[ A('mk_castelo.jpg','Castelo da Cinderela','O cenário do aniversário de 10 anos.'),
+       A('gf_monorail.jpg','Monotrilho','Chegada em grande estilo a partir do Grand Floridian.') ],
+  volta:[ A('mco.jpg','Aeroporto de Orlando (MCO)','Devolução do carro e voo de volta pela Copa.') ],
+};
+const atrativos = {
+  0:grupos.chegada, 1:grupos.compras, 2:grupos.lego, 3:grupos.compras,
+  4:grupos.universal, 5:grupos.universal, 6:grupos.ksc, 7:grupos.epcot, 8:grupos.hs,
+  9:grupos.ksc, 10:grupos.ak, 11:grupos.compras, 12:grupos.gf, 13:grupos.mk,
+  14:grupos.compras, 15:grupos.compras, 16:grupos.volta,
+};
+function galeriaHTML(n){
+  const lista = atrativos[n]; if(!lista) return '';
+  const cards = lista.map((a,i)=>
+    `<figure><img src="${a.img}" alt="${a.nome}" loading="lazy" style="cursor:zoom-in" onclick="openCarousel('${n}',${i})" onerror="this.parentNode.style.display='none'">`+
+    `<figcaption><b>${a.nome}</b><span>${a.desc}</span></figcaption></figure>`).join('');
+  return `<div class="md-galeria-tit">📸 Atrativos deste destino <span style="font-weight:400;color:#7b8c86;font-size:11px">(clique para ampliar)</span></div><div class="md-galeria">${cards}</div>`;
+}
+
+/* ===== Carrossel / Lightbox ===== */
+let lbList=[], lbIdx=0;
+function openCarousel(n, i){
+  lbList = atrativos[n] || []; if(!lbList.length) return;
+  lbIdx = i||0; lbRender();
+  document.getElementById('lightbox').classList.add('open');
+}
+function lbRender(){
+  const a=lbList[lbIdx];
+  const img=document.getElementById('lbImg');
+  img.src=a.img; img.alt=a.nome;
+  document.getElementById('lbCap').innerHTML=`<b>${a.nome}</b><span>${a.desc}</span>`;
+  document.getElementById('lbCount').textContent=(lbIdx+1)+' / '+lbList.length;
+  const multi=lbList.length>1;
+  document.querySelectorAll('.lb-nav').forEach(b=>b.style.display=multi?'flex':'none');
+}
+function lbStep(d){ lbIdx=(lbIdx+d+lbList.length)%lbList.length; lbRender(); }
+function closeLb(){ document.getElementById('lightbox').classList.remove('open'); }
+
+function openDesc(n){
+  const p = pontos.find(x=>x.n===n); if(!p) return;
+  document.getElementById('descContent').innerHTML =
+    `<span class="tag ${p.tagCls}" style="margin-bottom:4px">${p.tagTxt}</span>`+
+    `<h3>${p.cidade}</h3>`+
+    `<p class="md-meta">📅 ${p.data} · ${p.dia}`+
+      (p.tempo!=='—'?` &nbsp;·&nbsp; ⏱️ ${p.tempo} (${p.km})`:'')+`</p>`+
+    `<div class="md-desc">${descricoes[n]||p.obs}</div>`+
+    `<div class="md-hosp">🛏️ <b>Pernoite:</b> ${p.pernoite}<br>🏕️ <b>Hospedagem:</b> ${p.hosp}</div>`+
+    galeriaHTML(n);
+  document.getElementById('descModal').classList.add('open');
+}
+function closeDesc(){ document.getElementById('descModal').classList.remove('open'); }
+document.addEventListener('keydown', e=>{
+  const lbOpen = document.getElementById('lightbox').classList.contains('open');
+  if(lbOpen){
+    if(e.key==='Escape') closeLb();
+    else if(e.key==='ArrowRight') lbStep(1);
+    else if(e.key==='ArrowLeft') lbStep(-1);
+    return;
+  }
+  if(e.key==='Escape') closeDesc();
+});
+const CASA = [28.3120,-81.5520];
+let hospCasa = 'Casa de férias 2 quartos (Kissimmee)';
+const P = (n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,extra)=>
+  Object.assign({n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,casa:true},extra||{});
+
+const pontos = [
+  P(0,'07/04','Qua','Rio → Orlando · chegada à casa',CASA[0],CASA[1],'motorhome','Chegada','t-rv','✈️ Voo + 🚗 SUV','~35 min (MCO → casa)','~45 km','Casa em Kissimmee',
+    'Copa 05:15 GIG → PTY → MCO 18:40. Retirada do SUV no terminal e ida para a casa. Mercado no caminho.'),
+  P(1,'08/04','Qui','Casa + Premium Outlets (Vineland)',28.3880,-81.4900,'hotelvegas','Compras','t-hotel','🛍️ Compras','~20 min','~15 km','Casa em Kissimmee',
+    'Ambientação, piscina e primeiras compras no Vineland Premium Outlets.'),
+  P(2,'09/04','Sex','LEGOLAND Florida',27.9887,-81.6901,'orlando','Parque','t-orlando','🧱 LEGOLAND','~45 min','~55 km','Casa em Kissimmee',
+    'Dia inteiro na LEGOLAND: Miniland USA, escola de direção e montanhas-russas para a idade dela. (Ingresso incluído.)'),
+  P(3,'10/04','Sáb','Dia livre + Disney Springs',28.3703,-81.5193,'hotelvegas','Passeio','t-hotel','🛍️ Livre','~20 min','~15 km','Casa em Kissimmee',
+    'Descanso e, à noite, Disney Springs (entrada grátis).'),
+  P(4,'11/04','Dom','Universal Orlando · dia 1',28.4747,-81.4677,'orlando','Parque','t-orlando','🎢 Universal','~30 min','~30 km','Casa em Kissimmee',
+    'Park-to-Park: Universal Studios + Islands of Adventure, Hogwarts Express. (Ingresso incluído.)'),
+  P(5,'12/04','Seg','Universal Orlando · dia 2',28.4747,-81.4677,'orlando','Parque','t-orlando','🎢 Universal','~30 min','~30 km','Casa em Kissimmee',
+    'Segundo dia Park-to-Park: repetir os favoritos sem correria. (Ingresso incluído.)',{semMarcador:true}),
+  P(6,'13/04','Ter','Descanso na casa',CASA[0],CASA[1],'motorhome','Casa','t-rv','🏊 Piscina','—','—','Casa em Kissimmee',
+    'Piscina e descanso entre Universal e Disney. Opcional: Kennedy Space Center (não incluso).',{semMarcador:true}),
+  P(7,'14/04','Qua','EPCOT · Disney dia 1',28.3747,-81.5494,'orlando','Disney','t-orlando','🏰 Disney','~20 min','~15 km','Casa em Kissimmee',
+    'Spaceship Earth, Guardians of the Galaxy, Frozen, Ratatouille e o World Showcase. (Ingresso incluído.)'),
+  P(8,'15/04','Qui','Hollywood Studios · Disney dia 2',28.3575,-81.5583,'orlando','Disney','t-orlando','🏰 Disney','~20 min','~12 km','Casa em Kissimmee',
+    'Galaxy’s Edge, Toy Story Land, Torre do Terror e Fantasmic! (Ingresso incluído.)'),
+  P(9,'16/04','Sex','Dia livre (opcional: Kennedy Space Center)',CASA[0],CASA[1],'motorhome','Livre','t-rv','🛋️ Livre','—','—','Casa em Kissimmee',
+    'Piscina, compras ou bate-volta ao Kennedy Space Center (~1h, não incluso).',{semMarcador:true}),
+  P(10,'17/04','Sáb','Animal Kingdom · Disney dia 3',28.3553,-81.5901,'orlando','Disney','t-orlando','🏰 Disney','~15 min','~10 km','Casa em Kissimmee',
+    'Safári, Árvore da Vida, Pandora (Avatar) e Expedition Everest. (Ingresso incluído.)'),
+  P(11,'18/04','Dom','Dia livre · véspera da festa',CASA[0],CASA[1],'motorhome','Livre','t-rv','🛋️ Livre','—','—','Casa em Kissimmee',
+    'Piscina e preparar a mochila para a noite no Grand Floridian.',{semMarcador:true}),
+  P(12,'19/04','Seg','Noite no Grand Floridian',28.4110,-81.5868,'hotelmeio','Hotel Disney','t-hotelmeio','🏨 Grand Floridian','~25 min','~20 km','Disney’s Grand Floridian',
+    'Check-in, monotrilho, jantar no resort e fogos do Magic Kingdom vistos da praia do hotel. Malas ficam na casa.',{casa:false,hosp:'Disney’s Grand Floridian Resort & Spa'}),
+  P(13,'20/04','Ter','🎂 ANIVERSÁRIO · Magic Kingdom',28.4177,-81.5812,'orlando','🎂 10 anos','t-orlando','🏰 Disney dia 4','monotrilho','—','Casa em Kissimmee',
+    'Early Entry de hóspede Disney, button de aniversário, castelo, desfile e fogos Happily Ever After. Volta para a casa à noite. (Ingresso incluído.)'),
+  P(14,'21/04','Qua','Descanso pós-festa',CASA[0],CASA[1],'motorhome','Casa','t-rv','🏊 Piscina','—','—','Casa em Kissimmee',
+    'Piscina, fotos e lembranças.',{semMarcador:true}),
+  P(15,'22/04','Qui','Compras de última hora',CASA[0],CASA[1],'motorhome','Livre','t-rv','🛍️ Compras','—','—','Casa em Kissimmee',
+    'Últimas compras, malas e jantar de despedida.',{semMarcador:true}),
+  P(16,'23/04','Sex','Orlando → Panamá → Rio',28.4312,-81.3081,'aereo','Aéreo','t-aereo','✈️ Voo','—','—','Em voo (chega 24/04 08:00)',
+    'Check-out, devolução do carro no MCO e voo Copa 12:25 → PTY → GIG 24/04 08:00.',{casa:false,hosp:'—'}),
+];
+function syncHosp(){ pontos.forEach(p=>{ if(p.casa) p.hosp = hospCasa; }); }
+syncHosp();
+
+/* ============ MAPA ============ */
+const map = L.map('map', { scrollWheelZoom:true });
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'&copy; OpenStreetMap · VTurismo', maxZoom:19
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const gig=[-22.8090,-43.2506], pty=[9.0714,-79.3835], mco=[28.4312,-81.3081];
+
+function icone(num, cor, big){
+  const s = big?34:26;
+  return L.divIcon({ className:'',
+    html:`<div class="marker-num" style="background:${cor};width:${s}px;height:${s}px;${big?'font-size:17px;':''}">${num}</div>`,
+    iconSize:[s,s], iconAnchor:[s/2,s/2], popupAnchor:[0,-s/2] });
+}
+function arco(a,b,curv){
+  const pts=[], mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+  const dx=b[0]-a[0], dy=b[1]-a[1];
+  const cx=mx - dy*curv, cy=my + dx*curv;
+  for(let t=0;t<=1.0001;t+=0.04){
+    pts.push([(1-t)*(1-t)*a[0]+2*(1-t)*t*cx+t*t*b[0], (1-t)*(1-t)*a[1]+2*(1-t)*t*cy+t*t*b[1]]);
+  }
+  return pts;
+}
+function aeroporto(ll,nome){
+  L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="marker-num" style="background:#8E6FB0">✈</div>',iconSize:[26,26],iconAnchor:[13,13]})})
+    .addTo(layer).bindPopup(`<div class="pop"><b>${nome}</b></div>`);
+}
+let primeiro = true;
+function render(){
+  layer.clearLayers();
+  const local = [];
+  /* rotas casa → cada passeio */
+  pontos.forEach(p=>{
+    if(p.semMarcador || p.n===0 || p.tipo==='aereo') return;
+    L.polyline([CASA,[p.lat,p.lng]],{color:cores[p.tipo],weight:2.5,opacity:.55,dashArray:'2,6'}).addTo(layer);
+  });
+  pontos.forEach(p=>{
+    if(p.tipo!=='aereo') local.push([p.lat,p.lng]);
+    if(p.semMarcador) return;
+    const label = p.n===0 ? '🏡' : (p.n===13 ? '🎂' : p.n);
+    L.marker([p.lat,p.lng], { icon:icone(label,cores[p.tipo],p.n===0||p.n===13), zIndexOffset:(p.n===13?1000:0) }).addTo(layer)
+      .bindPopup(`
+        <div class="pop">
+          <b>${p.cidade}</b><br>
+          <small>📅 ${p.data} · ${p.dia}</small><br>
+          <small>🛏️ Pernoite: ${p.pernoite}</small><br>
+          <small>🏡 ${p.hosp}</small>
+          ${p.tempo!=='—'?`<br><small>⏱️ ${p.tempo} · ${p.km}</small>`:''}
+          <hr style="margin:6px 0;border:none;border-top:1px solid #e6ebe7">
+          <small>${p.obs}</small><br>
+          <a href="#" class="pop-link" onclick="openDesc(${p.n});return false;">ℹ️ Saiba mais sobre este dia</a>
+        </div>`);
+  });
+  /* arcos aéreos ida (sólido) e volta (tracejado) */
+  L.polyline(arco(gig,pty,.18).concat(arco(pty,mco,.18)), { color:cores.aereo, weight:3, opacity:.85, dashArray:'10,8' })
+    .addTo(layer).bindPopup('✈️ Ida 07/04 · Copa: Rio (GIG) → Panamá (PTY) → Orlando (MCO)');
+  L.polyline(arco(mco,pty,.18).concat(arco(pty,gig,.18)), { color:cores.aereo, weight:2.5, opacity:.5, dashArray:'4,10' })
+    .addTo(layer).bindPopup('✈️ Volta 23/04 · Copa: Orlando (MCO) → Panamá (PTY) → Rio (GIG), chegada 24/04');
+  aeroporto(gig,'Rio de Janeiro · Galeão (GIG)'); aeroporto(pty,'Cidade do Panamá · Tocumen (PTY) · conexão'); aeroporto(mco,'Orlando International (MCO)');
+  local.push(mco);
+  if(primeiro){ map.fitBounds(local, { padding:[40,40] }); primeiro=false; }
+
+  document.getElementById('verResumo').innerHTML =
+    '<b>Roteiro definido.</b> Base em <b>casa em Kissimmee (07→23/04)</b> com SUV. Parques: <b>LEGOLAND</b> 09/04 · <b>Universal</b> 11–12/04 · <b>EPCOT</b> 14/04 · <b>Hollywood Studios</b> 15/04 · <b>Animal Kingdom</b> 17/04 · noite no <b>Grand Floridian</b> 19/04 · <b>🎂 Magic Kingdom no aniversário, 20/04</b>. Use o botão “mundo” do zoom para ver a rota aérea Rio → Panamá → Orlando.';
+  document.getElementById('tabTitulo').textContent = 'Roteiro completo: Orlando, 07 a 24/04/2027';
+
+  const tbody = document.querySelector('#roteiro tbody');
+  tbody.innerHTML='';
+  pontos.forEach(p=>{
+    const tr = document.createElement('tr');
+    if(p.tipo==='orlando' || p.tipo==='hotelmeio') tr.className='linha-orlando';
+    tr.innerHTML = `
+      <td><strong>${p.n===0?'•':p.n}</strong></td>
+      <td>${p.data}</td><td>${p.dia}</td>
+      <td><a href="#" class="cell-link" onclick="openDesc(${p.n});return false;">${p.cidade}</a></td>
+      <td><span class="tag ${p.tagCls}">${p.tagTxt}</span><br><small>${p.modal}</small></td>
+      <td>${p.tempo}</td><td>${p.km}</td><td>${p.pernoite}</td><td>${p.hosp}</td><td>${p.obs}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* botão "ver o mundo" (rota aérea) */
+const MundoCtl = L.Control.extend({ onAdd(){ const b=L.DomUtil.create('button');
+  b.innerHTML='🌎'; b.title='Ver rota aérea completa';
+  b.style.cssText='width:34px;height:34px;border-radius:6px;border:2px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;font-size:17px';
+  b.onclick=(e)=>{ L.DomEvent.stop(e); map.fitBounds([gig,pty,mco],{padding:[40,40]}); }; return b; } });
+map.addControl(new MundoCtl({position:'topleft'}));
+
+/* ===== Seletor de casa (Opção A x B) ===== */
+const AEREO_WA = 'aéreo 5x de R$ 2.295,16';
+const casaOpts = {
+  charmosa:{
+    nome:'Casa de férias 2 quartos em Kissimmee',
+    small:'Casa inteira · até 6 pessoas · 2 quartos · 2 banheiros · piscina · lavanderia · nota 9,8 (Vrbo/Expedia) · 16 noites · 07→23/04 · totalmente reembolsável',
+    val:'R$ 9.859,00', terr:'10x de R$ 4.105,57', total:'R$ 52.531,44',
+    hosp:'Casa de férias 2 quartos (Kissimmee)',
+    wa:'casa 2 quartos — terrestre 10x de R$ 4.105,57 + '+AEREO_WA+' (total no cartão R$ 52.531,44)'
+  },
+  tematica:{
+    nome:'Casa temática Harry Potter & Mickey, perto da Disney',
+    small:'Casa inteira · 3 quartos (quartos temáticos Harry Potter e Mickey) · 2,5 banheiros · piscina privativa · sala de jogos · 16 noites · 07→23/04 · totalmente reembolsável',
+    val:'R$ 18.706,00', terr:'10x de R$ 4.990,27', total:'R$ 61.378,44',
+    hosp:'Casa temática Harry Potter & Mickey (Kissimmee)',
+    wa:'casa temática c/ piscina privativa — terrestre 10x de R$ 4.990,27 + '+AEREO_WA+' (total no cartão R$ 61.378,44)'
+  }
+};
+let casaAtual = 'charmosa';
+function waLinks(){
+  const url = window.location.href.split('#')[0];
+  document.getElementById('waShare').href = 'https://wa.me/?text=' + encodeURIComponent('Roteiro VTurismo — Orlando em Família: aniversário de 10 anos no Magic Kingdom (07 a 24/04/2027). Mapa interativo: ' + url);
+  document.getElementById('waProposta').href = 'https://wa.me/?text=' + encodeURIComponent('Olá! Tenho interesse em FECHAR a proposta VTurismo de Orlando (aniversário de 10 anos no Magic Kingdom, 07 a 24/04/2027) — '+casaOpts[casaAtual].wa+'. Podem dar andamento? Proposta: '+url);
+}
+function setCasa(opt){
+  const o = casaOpts[opt]; if(!o) return; casaAtual = opt;
+  document.getElementById('ppCasaName').textContent  = o.nome;
+  document.getElementById('ppCasaSmall').textContent = o.small;
+  document.getElementById('ppCasaVal').textContent   = o.val;
+  document.getElementById('ppTerrestre').textContent = o.terr;
+  document.getElementById('ppTotalCartao').textContent = o.total;
+  document.querySelectorAll('.pp-hsbtn').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').indexOf("'"+opt+"'")>=0));
+  hospCasa = o.hosp; syncHosp();
+  waLinks(); render();
+}
+waLinks();
+render();
+</script></body></html>
