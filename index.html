@@ -260,10 +260,10 @@
     <div class="pp-group">🏡 Hospedagem</div>
     <div class="pp-hotelsel">
       <span class="pp-hslabel">🏡 Casa em Kissimmee, escolha a opção:</span>
-      <button class="pp-hsbtn active" onclick="setCasa('charmosa')">🌴 Casa 2 quartos (nota 9,8)</button>
+      <button class="pp-hsbtn active" onclick="setCasa('charmosa')">🌴 Casa 2 quartos (econômica)</button>
       <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática c/ piscina privativa</button>
     </div>
-    <div class="pp-row"><span class="pp-item"><span id="ppCasaName">Casa de férias 2 quartos em Kissimmee</span><small id="ppCasaSmall">Casa inteira · até 6 pessoas · 2 quartos · 2 banheiros · piscina · lavanderia · nota 9,8 (Vrbo/Expedia) · 16 noites · 07→23/04 · totalmente reembolsável</small></span><span class="pp-val" id="ppCasaVal">R$ 9.859,00</span></div>
+    <div class="pp-row"><span class="pp-item"><span id="ppCasaName">Casa 2 quartos em condomínio de casas móveis, Kissimmee</span><small id="ppCasaSmall">Casa independente dentro de condomínio de casas móveis (trailer park) · 2 quartos · 2 banheiros · até 6 pessoas · piscina, academia e playground do condomínio · garagem privativa · lavanderia · nota 9,8 (25 avaliações) · 16 noites · 07→23/04 · Kissimmee (lado leste, ~25–30 min da Disney) · reembolsável até 06/02/2027</small><small><a id="ppCasaLink" href="https://www.expedia.com.br/h123810526.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10" target="_blank" rel="noopener" style="color:var(--vt-teal);font-weight:700">📸 Ver fotos e localização do anúncio ↗</a></small></span><span class="pp-val" id="ppCasaVal">R$ 9.859,00</span></div>
     <div class="pp-row"><span class="pp-item">Disney's Grand Floridian Resort &amp; Spa<small>1 noite · 19→20/04 · véspera do aniversário · monotrilho para o Magic Kingdom · entrada antecipada nos parques</small></span><span class="pp-val">R$ 5.931,00</span></div>
 
     <div class="pp-group">🚗 Carro · 07→23/04</div>
@@ -301,7 +301,7 @@
       <div class="inc">
         <b>✅ Incluído</b>
         Aéreo Copa Airlines Rio ⇄ Orlando via Panamá (2 ad + 1 chd)<br>
-        Casa inteira em Kissimmee por 16 noites (07→23/04)<br>
+        Casa em Kissimmee por 16 noites (07→23/04), na opção escolhida<br>
         1 noite no Disney's Grand Floridian (19→20/04)<br>
         Carro SUV com km livre durante toda a viagem<br>
         Ingressos Disney 4 dias, Universal 2 dias Park-to-Park e LEGOLAND 1 dia
@@ -483,7 +483,7 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape') closeDesc();
 });
 const CASA = [28.3120,-81.5520];
-let hospCasa = 'Casa de férias 2 quartos (Kissimmee)';
+let hospCasa = 'Casa 2 quartos em condomínio de casas móveis (Kissimmee)';
 const P = (n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,extra)=>
   Object.assign({n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,casa:true},extra||{});
 
@@ -618,15 +618,15 @@ map.addControl(new MundoCtl({position:'topleft'}));
 const AEREO_WA = 'aéreo 5x de R$ 2.295,16';
 const casaOpts = {
   charmosa:{
-    nome:'Casa de férias 2 quartos em Kissimmee',
-    small:'Casa inteira · até 6 pessoas · 2 quartos · 2 banheiros · piscina · lavanderia · nota 9,8 (Vrbo/Expedia) · 16 noites · 07→23/04 · totalmente reembolsável',
+    nome:'Casa 2 quartos em condomínio de casas móveis, Kissimmee',
+    small:'Casa independente dentro de condomínio de casas móveis (trailer park) · 2 quartos · 2 banheiros · até 6 pessoas · piscina, academia e playground do condomínio · garagem privativa · lavanderia · nota 9,8 (25 avaliações) · 16 noites · 07→23/04 · Kissimmee (lado leste, ~25–30 min da Disney) · reembolsável até 06/02/2027', link:'https://www.expedia.com.br/h123810526.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
     val:'R$ 9.859,00', terr:'10x de R$ 4.105,57', total:'R$ 52.531,44',
-    hosp:'Casa de férias 2 quartos (Kissimmee)',
-    wa:'casa 2 quartos — terrestre 10x de R$ 4.105,57 + '+AEREO_WA+' (total no cartão R$ 52.531,44)'
+    hosp:'Casa 2 quartos em condomínio de casas móveis (Kissimmee)',
+    wa:'casa 2 quartos (condomínio de casas móveis) — terrestre 10x de R$ 4.105,57 + '+AEREO_WA+' (total no cartão R$ 52.531,44)'
   },
   tematica:{
     nome:'Casa temática Harry Potter & Mickey, perto da Disney',
-    small:'Casa inteira · 3 quartos (quartos temáticos Harry Potter e Mickey) · 2,5 banheiros · piscina privativa · sala de jogos · 16 noites · 07→23/04 · totalmente reembolsável',
+    small:'Casa inteira em condomínio residencial · 3 quartos (temáticos Harry Potter e Mickey) · 2,5 banheiros · até 10 pessoas · piscina privativa · sala de jogos · 16 noites · 07→23/04 · 4555 Ada Lane, Kissimmee (~15 min da Disney) · reembolsável até 23/03/2027 · anúncio novo, ainda sem avaliações', link:'https://www.expedia.com.br/h139735042.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
     val:'R$ 18.706,00', terr:'10x de R$ 4.990,27', total:'R$ 61.378,44',
     hosp:'Casa temática Harry Potter & Mickey (Kissimmee)',
     wa:'casa temática c/ piscina privativa — terrestre 10x de R$ 4.990,27 + '+AEREO_WA+' (total no cartão R$ 61.378,44)'
@@ -643,6 +643,7 @@ function setCasa(opt){
   document.getElementById('ppCasaName').textContent  = o.nome;
   document.getElementById('ppCasaSmall').textContent = o.small;
   document.getElementById('ppCasaVal').textContent   = o.val;
+  document.getElementById('ppCasaLink').href = o.link;
   document.getElementById('ppTerrestre').textContent = o.terr;
   document.getElementById('ppTotalCartao').textContent = o.total;
   document.querySelectorAll('.pp-hsbtn').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').indexOf("'"+opt+"'")>=0));
