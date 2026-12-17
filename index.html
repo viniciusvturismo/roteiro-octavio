@@ -260,10 +260,11 @@
     <div class="pp-group">🏡 Hospedagem</div>
     <div class="pp-hotelsel">
       <span class="pp-hslabel">🏡 Hospedagem 07→23/04, escolha a opção:</span>
-      <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática c/ piscina privativa</button>
-      <button class="pp-hsbtn active" onclick="setCasa('sheraton')">🏨 Sheraton Vistana Resort</button>
+      <button class="pp-hsbtn active" onclick="setCasa('sheraton')">🏨 Sheraton Vistana Villages (I-Drive)</button>
+      <button class="pp-hsbtn" onclick="setCasa('indianridge')">🏊 Casa c/ piscina privativa (Indian Ridge)</button>
+      <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática Harry Potter &amp; Mickey</button>
     </div>
-    <div class="pp-row"><span class="pp-item"><span id="ppCasaName">Sheraton Vistana Resort Villas, Lake Buena Vista · Vila 1 quarto</span><small id="ppCasaSmall">Resort em Lake Buena Vista (8800 Vistana Centre Dr) · Vila 1 quarto com sacada · 41 m² · quarto com cama King + sofá-cama de casal na sala (onde dorme a criança) · até 4 pessoas · nota 9,2 (7.615 avaliações) · 16 noites em 2 reservas: 07→14 (R$ 7.782) + 14→23 (R$ 11.867) · ~10 min da Disney · reembolsável · ⚠️ estacionamento USD 42,60/noite pago no hotel (não incluso)</small><small><a id="ppCasaLink" href="https://www.expedia.com.br/h23110.Hotel-Information?chkin=2027-04-07&chkout=2027-04-14&rm1=a2:c10" target="_blank" rel="noopener" style="color:var(--vt-teal);font-weight:700">📸 Ver fotos e localização do anúncio ↗</a></small></span><span class="pp-val" id="ppCasaVal">R$ 19.649,00</span></div>
+    <div class="pp-row"><span class="pp-item"><span id="ppCasaName">Sheraton Vistana Villages Resort Villas, I-Drive · Vila 1 quarto</span><small id="ppCasaSmall">Resort na International Drive (12401 International Dr) · Vila 1 quarto com sacada e cozinha · quarto com cama King + sofá-cama de casal na sala (onde dorme a criança) · até 4 pessoas · nota 9,2 (4.403 avaliações) · 16 noites numa única reserva · ~15 min da Disney e da Universal · reembolsável até 04/04/2027 · só 1 unidade disponível na cotação · ⚠️ estacionamento USD 42,60/noite pago no hotel (não incluso)</small><small><a id="ppCasaLink" href="https://www.expedia.com.br/h539487.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10" target="_blank" rel="noopener" style="color:var(--vt-teal);font-weight:700">📸 Ver fotos e localização do anúncio ↗</a></small></span><span class="pp-val" id="ppCasaVal">R$ 17.157,00</span></div>
     <div class="pp-row"><span class="pp-item">Disney's Grand Floridian Resort &amp; Spa<small>1 noite · 19→20/04 · véspera do aniversário · monotrilho para o Magic Kingdom · entrada antecipada nos parques</small></span><span class="pp-val">R$ 5.931,00</span></div>
 
     <div class="pp-group">🚗 Carro · 07→23/04</div>
@@ -285,7 +286,7 @@
       <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
         <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:16px 22px;text-align:center;flex:1;min-width:220px;">
           <div style="font-size:13px;font-weight:600;opacity:.92;">🏡 Terrestre</div>
-          <div id="ppTerrestre" style="font-size:29px;font-weight:800;margin-top:4px;">10x de R$ 5.084,57</div>
+          <div id="ppTerrestre" style="font-size:29px;font-weight:800;margin-top:4px;">10x de R$ 4.835,37</div>
           <div style="font-size:11px;opacity:.82;margin-top:4px;">hospedagem · Grand Floridian · carro · ingressos</div>
         </div>
         <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:16px 22px;text-align:center;flex:1;min-width:220px;">
@@ -294,7 +295,7 @@
           <div style="font-size:11px;opacity:.82;margin-top:4px;">Copa Airlines ida e volta · 2 ad + 1 chd</div>
         </div>
       </div>
-      <div style="text-align:center;font-size:13px;margin-top:18px;opacity:.95;">Total no cartão, sem juros: <b id="ppTotalCartao">R$ 62.321,44</b></div>
+      <div style="text-align:center;font-size:13px;margin-top:18px;opacity:.95;">Total no cartão, sem juros: <b id="ppTotalCartao">R$ 59.829,44</b></div>
     </div>
 
     <div class="pp-incl">
@@ -483,8 +484,8 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape') closeDesc();
 });
 const CASA = [28.3850,-81.5040];
-let hospCasa = 'Sheraton Vistana Resort Villas, vila 1 quarto (Lake Buena Vista)';
-let pernCasa = 'Sheraton Vistana (Lake Buena Vista)';
+let hospCasa = 'Sheraton Vistana Villages, vila 1 quarto (I-Drive)';
+let pernCasa = 'Sheraton Vistana Villages (I-Drive)';
 const P = (n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,extra)=>
   Object.assign({n,data,dia,cidade,lat,lng,tipo,tagTxt,tagCls,modal,tempo,km,pernoite,obs,casa:true},extra||{});
 
@@ -616,7 +617,7 @@ const MundoCtl = L.Control.extend({ onAdd(){ const b=L.DomUtil.create('button');
   b.onclick=(e)=>{ L.DomEvent.stop(e); map.fitBounds([gig,pty,mco],{padding:[40,40]}); }; return b; } });
 map.addControl(new MundoCtl({position:'topleft'}));
 
-/* ===== Seletor de hospedagem (2 opções) ===== */
+/* ===== Seletor de hospedagem (3 opções) ===== */
 const AEREO_WA = 'aéreo 5x de R$ 2.295,16';
 const casaOpts = {
   tematica:{
@@ -627,13 +628,21 @@ const casaOpts = {
     lat:28.3330, lng:-81.4930, pern:'Casa em Kissimmee', base:'<b>casa temática em Kissimmee</b>',
     wa:'casa temática c/ piscina privativa — terrestre 10x de R$ 4.990,27 + '+AEREO_WA+' (total no cartão R$ 61.378,44)'
   },
+  indianridge:{
+    nome:'Casa com piscina privativa e sala de jogos, Indian Ridge (Kissimmee)',
+    small:'Casa inteira no condomínio Indian Ridge (Kissimmee) · 4 quartos · 2 banheiros · até 8 pessoas · piscina privativa com varanda coberta · sala de jogos reformada · Smart TV em todos os quartos · quadras do condomínio · nota 9,2 (23 avaliações) · 16 noites · ~15 min da Disney · reembolsável até 24/03/2027', link:'https://www.expedia.com.br/h78001915.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
+    val:'R$ 18.179,00', terr:'10x de R$ 4.937,57', total:'R$ 60.851,44',
+    hosp:'Casa com piscina privativa, Indian Ridge (Kissimmee)',
+    lat:28.3240, lng:-81.5040, pern:'Casa em Kissimmee', base:'<b>casa com piscina privativa em Indian Ridge</b>',
+    wa:'casa com piscina privativa em Indian Ridge — terrestre 10x de R$ 4.937,57 + '+AEREO_WA+' (total no cartão R$ 60.851,44)'
+  },
   sheraton:{
-    nome:'Sheraton Vistana Resort Villas, Lake Buena Vista · Vila 1 quarto',
-    small:'Resort em Lake Buena Vista (8800 Vistana Centre Dr) · Vila 1 quarto com sacada · 41 m² · quarto com cama King + sofá-cama de casal na sala (onde dorme a criança) · até 4 pessoas · nota 9,2 (7.615 avaliações) · 16 noites em 2 reservas: 07→14 (R$ 7.782) + 14→23 (R$ 11.867) · ~10 min da Disney · reembolsável · ⚠️ estacionamento USD 42,60/noite pago no hotel (não incluso)', link:'https://www.expedia.com.br/h23110.Hotel-Information?chkin=2027-04-07&chkout=2027-04-14&rm1=a2:c10',
-    val:'R$ 19.649,00', terr:'10x de R$ 5.084,57', total:'R$ 62.321,44',
-    hosp:'Sheraton Vistana Resort Villas, vila 1 quarto (Lake Buena Vista)',
-    lat:28.3850, lng:-81.5040, pern:'Sheraton Vistana (Lake Buena Vista)', base:'<b>Sheraton Vistana Resort, Lake Buena Vista</b>',
-    wa:'Sheraton Vistana Resort, vila 1 quarto — terrestre 10x de R$ 5.084,57 + '+AEREO_WA+' (total no cartão R$ 62.321,44)'
+    nome:'Sheraton Vistana Villages Resort Villas, I-Drive · Vila 1 quarto',
+    small:'Resort na International Drive (12401 International Dr) · Vila 1 quarto com sacada e cozinha · quarto com cama King + sofá-cama de casal na sala (onde dorme a criança) · até 4 pessoas · nota 9,2 (4.403 avaliações) · 16 noites numa única reserva · ~15 min da Disney e da Universal · reembolsável até 04/04/2027 · só 1 unidade disponível na cotação · ⚠️ estacionamento USD 42,60/noite pago no hotel (não incluso)', link:'https://www.expedia.com.br/h539487.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
+    val:'R$ 17.157,00', terr:'10x de R$ 4.835,37', total:'R$ 59.829,44',
+    hosp:'Sheraton Vistana Villages, vila 1 quarto (I-Drive)',
+    lat:28.3800, lng:-81.4960, pern:'Sheraton Vistana Villages (I-Drive)', base:'<b>Sheraton Vistana Villages, International Drive</b>',
+    wa:'Sheraton Vistana Villages (I-Drive), vila 1 quarto — terrestre 10x de R$ 4.835,37 + '+AEREO_WA+' (total no cartão R$ 59.829,44)'
   }
 };
 let casaAtual = 'sheraton';
