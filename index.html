@@ -261,6 +261,7 @@
     <div class="pp-hotelsel">
       <span class="pp-hslabel">🏡 Hospedagem 07→23/04, escolha a opção:</span>
       <button class="pp-hsbtn active" onclick="setCasa('sheraton')">🏨 Sheraton Vistana Villages (I-Drive)</button>
+      <button class="pp-hsbtn" onclick="setCasa('lucaya')">🌴 Casa 4 quartos (Lucaya Village)</button>
       <button class="pp-hsbtn" onclick="setCasa('indianridge')">🏊 Casa c/ piscina privativa (Indian Ridge)</button>
       <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática Harry Potter &amp; Mickey</button>
     </div>
@@ -617,7 +618,7 @@ const MundoCtl = L.Control.extend({ onAdd(){ const b=L.DomUtil.create('button');
   b.onclick=(e)=>{ L.DomEvent.stop(e); map.fitBounds([gig,pty,mco],{padding:[40,40]}); }; return b; } });
 map.addControl(new MundoCtl({position:'topleft'}));
 
-/* ===== Seletor de hospedagem (3 opções) ===== */
+/* ===== Seletor de hospedagem (4 opções) ===== */
 const AEREO_WA = 'aéreo 5x de R$ 2.295,16';
 const casaOpts = {
   tematica:{
@@ -627,6 +628,14 @@ const casaOpts = {
     hosp:'Casa temática Harry Potter & Mickey (Kissimmee)',
     lat:28.3330, lng:-81.4930, pern:'Casa em Kissimmee', base:'<b>casa temática em Kissimmee</b>',
     wa:'casa temática c/ piscina privativa — terrestre 10x de R$ 4.990,27 + '+AEREO_WA+' (total no cartão R$ 61.378,44)'
+  },
+  lucaya:{
+    nome:'Casa geminada 4 quartos, Lucaya Village Resort (Kissimmee)',
+    small:'Casa geminada inteira no condomínio fechado Lucaya Village Resort (Kissimmee) · 4 quartos (2 suítes King + 2 quartos temáticos) · 3 banheiros · 157 m² · até 12 pessoas · cozinha completa · lavadora e secadora · piscina do condomínio estilo resort (aquecida, com entrada rasa), academia e sala de jogos · Walmart e restaurantes na mesma rua · ~5–10 min da Disney · nota 9,6 (40 avaliações) · reembolsável até 02/04/2027', link:'https://www.expedia.com.br/h34384887.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
+    val:'R$ 14.097,00', terr:'10x de R$ 4.529,37', total:'R$ 56.769,44',
+    hosp:'Casa 4 quartos, Lucaya Village Resort (Kissimmee)',
+    lat:28.3390, lng:-81.4960, pern:'Casa em Kissimmee', base:'<b>casa 4 quartos no Lucaya Village Resort</b>',
+    wa:'casa 4 quartos no Lucaya Village Resort — terrestre 10x de R$ 4.529,37 + '+AEREO_WA+' (total no cartão R$ 56.769,44)'
   },
   indianridge:{
     nome:'Casa com piscina privativa e sala de jogos, Indian Ridge (Kissimmee)',
