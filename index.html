@@ -260,7 +260,6 @@
     <div class="pp-group">🏡 Hospedagem</div>
     <div class="pp-hotelsel">
       <span class="pp-hslabel">🏡 Hospedagem 07→23/04, escolha a opção:</span>
-      <button class="pp-hsbtn" onclick="setCasa('charmosa')">🌴 Casa 2 quartos (econômica)</button>
       <button class="pp-hsbtn" onclick="setCasa('tematica')">🧙 Casa temática c/ piscina privativa</button>
       <button class="pp-hsbtn active" onclick="setCasa('sheraton')">🏨 Sheraton Vistana Resort</button>
     </div>
@@ -617,17 +616,9 @@ const MundoCtl = L.Control.extend({ onAdd(){ const b=L.DomUtil.create('button');
   b.onclick=(e)=>{ L.DomEvent.stop(e); map.fitBounds([gig,pty,mco],{padding:[40,40]}); }; return b; } });
 map.addControl(new MundoCtl({position:'topleft'}));
 
-/* ===== Seletor de hospedagem (3 opções) ===== */
+/* ===== Seletor de hospedagem (2 opções) ===== */
 const AEREO_WA = 'aéreo 5x de R$ 2.295,16';
 const casaOpts = {
-  charmosa:{
-    nome:'Casa 2 quartos em condomínio de casas móveis, Kissimmee',
-    small:'Casa independente dentro de condomínio de casas móveis (trailer park) · 2 quartos · 2 banheiros · até 6 pessoas · piscina, academia e playground do condomínio · garagem privativa · lavanderia · nota 9,8 (25 avaliações) · 16 noites · 07→23/04 · Kissimmee (lado leste, ~25–30 min da Disney) · reembolsável até 06/02/2027', link:'https://www.expedia.com.br/h123810526.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
-    val:'R$ 9.859,00', terr:'10x de R$ 4.105,57', total:'R$ 52.531,44',
-    hosp:'Casa 2 quartos em condomínio de casas móveis (Kissimmee)',
-    lat:28.3010, lng:-81.3780, pern:'Casa em Kissimmee', base:'<b>casa 2 quartos em Kissimmee</b>',
-    wa:'casa 2 quartos (condomínio de casas móveis) — terrestre 10x de R$ 4.105,57 + '+AEREO_WA+' (total no cartão R$ 52.531,44)'
-  },
   tematica:{
     nome:'Casa temática Harry Potter & Mickey, perto da Disney',
     small:'Casa inteira em condomínio residencial · 3 quartos (temáticos Harry Potter e Mickey) · 2,5 banheiros · até 10 pessoas · piscina privativa · sala de jogos · 16 noites · 07→23/04 · 4555 Ada Lane, Kissimmee (~15 min da Disney) · reembolsável até 23/03/2027 · anúncio novo, ainda sem avaliações', link:'https://www.expedia.com.br/h139735042.Hotel-Information?chkin=2027-04-07&chkout=2027-04-23&rm1=a2:c10',
